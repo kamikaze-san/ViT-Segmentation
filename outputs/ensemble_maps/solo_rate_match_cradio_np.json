@@ -1,0 +1,44 @@
+{
+ "reference": "solo_pseudo01 at PIX [.60,.60,.60,.45] (the target the soft ViT-B and pseudo C-RADIO solos were matched to)",
+ "min_area": [
+  1050,
+  2450,
+  1750,
+  5250
+ ],
+ "reference_rate_pct": [
+  4.25,
+  0.527,
+  34.617,
+  6.448
+ ],
+ "cradio": {
+  "matched_pix": [
+   0.45,
+   0.38,
+   0.48,
+   0.18
+  ],
+  "matched_rate_pct": [
+   4.25,
+   0.527,
+   34.653,
+   6.448
+  ]
+ },
+ "cradio_np": {
+  "matched_pix": [
+   0.55,
+   0.63,
+   0.34,
+   0.13
+  ],
+  "matched_rate_pct": [
+   4.25,
+   0.527,
+   34.562,
+   6.429
+  ]
+ },
+ "check": "cradio from the maps must reproduce cradio_rate_match.py's direct-pass PIX [0.45, 0.38, 0.48, 0.18]"
+}

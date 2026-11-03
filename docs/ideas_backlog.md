@@ -6,7 +6,8 @@ settle it. Started 2026-10-27. Results go to `experiments.md` / `outputs/results
 **Where the score is lost (E24, the basis for most priorities):** on holdout, masks 61%, missed defects
 31%, false alarms 8%. Estimated on test (inferred from the holdout-to-test gap, test labels are hidden):
 masks ~0.03, presence ~0.065. Soft targets (E25/E26) fixed mask size; presence is largely untouched.
-Status: best ensemble V79 0.90874 private, best single 0.90695, 1st place 0.90883.
+Status (2026-11-01): best ensemble V79 + C-RADIO 0.90911 private, best single C-RADIO 0.90766, 1st place 0.90883.
+**Score optimisation is parked** (user decision, 2026-11-01): the ideas below stay recorded, none is planned.
 
 **Constraints (updated 2026-10-27):** this is a finished competition used as an experiment dataset, so any local model is fine. The binding limits are the local 8 GB GPU and time. Kaggle's 60-minute kernel limit only matters if predictions must be computed inside the notebook rather than precomputed locally.
 
@@ -26,6 +27,26 @@ _Updated 2026-10-28: the frozen-encoder comparison (E29) made a backbone upgrade
 | 6 | Research: strip-size CPT (`continued_pretraining.md` H-A..H-D), 7B-teacher distillation, ViT-L full recipe | backbone | see that doc | high | Low odds for score; ViT-L alone takes ~52 of Kaggle's 60 min |
 
 Kaggle's 60-minute limit applies to #2 and #4: measure V79's current runtime before adding anything.
+
+## Parked 2026-11-01 (score optimisation stopped)
+
+What each would buy, as last judged; none is planned.
+
+- **#1 vote-based presence rule** - still the cheapest: every member's test maps are on disk (`outputs/ensemble_maps/`), so it is a CPU rate-match, a cell change and 1-2 submissions. Expected ~1e-4 to 1e-3.
+- **#3 round-2 pseudo labels** from the 0.90911 6-member (labels buildable from the saved maps, no teacher pass). E34 adds the reason it is bounded: every student closes 46-100% of its gap to the teacher and none clearly passes it, and inside the ensemble a student is largely redundant with its teacher (C-RADIO: +0.0043 solo, +0.00025 in the 6-member). Raises the single-model ceiling more than the ensemble.
+- **Attention-style heads.** Literature: SegFormer (MLP decoder suffices on an attention encoder), Segmenter (modest gains), MaskFormer/Mask2Former (wins on instance/panoptic and many-class semantic segmentation; per-pixel catches up with few classes), EoMT (decoder unnecessary with a large ViT). Here: EoMT on frozen ViT-S scored 0.31 vs 0.66 (A1b-d); bigger/progressive conv heads won holdout and lost Kaggle (E15). The one transferable idea is Mask2Former's split of presence (per-query class score with "no object") from the mask - a presence head, i.e. a variant of #2.
+- **SSM / Mamba layers** (NVIDIA Nemotron Nano V2 VL, Nov 2025, arXiv 2511.03929): the Mamba layers are in its language model, for throughput on long contexts; its vision encoder is RADIO (a transformer, the family that won E29/E31). Our 1,600-token strips gain nothing from linear-time sequence layers; no vision SSM has DINOv3/C-RADIO-scale pretraining. Not useful here.
+- **Quantity-matched C-RADIO run** (8,666 real + 3,402 pseudo, 17.4 h): superseded by the cheaper ViT-S factorial below, which answers the same question.
+
+## Open question kept: what the pseudo-label delta is built on
+
+Factors: quantity of extra images, test-distribution exposure, label quality. Existing ViT-S LoRA r16 solo submissions (same recipe and solo thresholds): 12,068 real = 0.90063; + 3,402 teacher-labelled test = 0.90380; + 4,032 self-labelled test = 0.90123. Missing: the same family with fewer real images. Proposed 2x2 (rows: real images 8,666 / 12,068; columns: with / without the 3,402 teacher-labelled test images), plus a seed replicate to measure Kaggle seed noise, which has never been measured:
+- A: 8,666 real (stratified random subset of train12k), no pseudo - new, ~2 h
+- B: 8,666 real + 3,402 teacher test = 12,068 - new, ~2.8 h
+- C: 12,068 real (exists, 0.90063); C': same, seed 1 - new, ~2.8 h
+- D: 12,068 real + 3,402 teacher test (exists, 0.90380)
+Readings: C - A = +3,402 real train images (quantity of correct labels, no test); B - A = +3,402 teacher-labelled test images (same count added); B - C = test images replacing train images at equal count; D - B vs C - A = whether the two kinds of data add up; D - self = label quality (+0.0026, exists); |C' - C| = the noise floor for all of these.
+**Result 2026-11-02 (E35 in `experiments.md`):** noise about 0.0015; teacher-labelled test images +0.0030 private / +0.0047 public on either base; +39% real images no measurable gain; no visible overlap; firing rates do not explain the teacher-label gain; about two-thirds of it is on images the student never trained on (hybrid 0.90285 / 0.91229). At matched firing rates the self-labelled model scores 0.90318 / 0.91187, +0.0026 / +0.0027 over C, so it is mostly test exposure; the teacher adds +0.0006 / +0.0021. Unmeasured: mask size (C with c3 masks thinned to the same size at the same rate, about 10 minutes, no seed noise).
 
 ## From outside ideas (X posts, 2026-10-27)
 

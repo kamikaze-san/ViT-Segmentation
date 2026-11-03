@@ -15,7 +15,9 @@ from spatial_head import build
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, "..", "outputs")
 BUNDLES = {"soft_vitb": os.path.join(B, "kaggle_bundle_calib", "model_vitb_lora_warm_soft_pseudo01.pt"),
-           "cradio": os.path.join(B, "kaggle_bundle_cradio", "model_cradio_so_soft_pseudo01.pt")}
+           "cradio": os.path.join(B, "kaggle_bundle_cradio", "model_cradio_so_soft_pseudo01.pt"),
+           "qwen": os.path.join(B, "kaggle_bundle_qwen", "model_qwenvit_soft_pseudo01.pt")}
+ADAPTER_DIRS = {"cradio": "C-RADIOv4-SO400M", "qwenvit": "WeVisOne-VL-2B"}
 TTA = ("none", "h", "v")
 IMAGENET = (torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1), torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
 
@@ -30,10 +32,12 @@ def remap(sd, want):                                  # as the cell: bundles may
 def load(name, dev):
     ck = torch.load(BUNDLES[name], map_location="cpu", weights_only=False, mmap=True)
     sd = {k: v.float() if v.is_floating_point() else v for k, v in ck["backbone"].items()}
-    if ck.get("backbone_kind") == "cradio":
-        ad = build_backbone("cradio", os.path.join(HERE, "..", "external", "C-RADIOv4-SO400M"), dev)
+    kind = ck.get("backbone_kind") or "dinov3"
+    if kind in ADAPTER_DIRS:
+        ad = build_backbone(kind, os.path.join(HERE, "..", "external", ADAPTER_DIRS[kind]), dev)
         ad.module.load_state_dict(sd, strict=True); ad.module.eval()
-        feats, dim, norm = ad, ad.dim, (torch.zeros(1, 3, 1, 1), torch.ones(1, 3, 1, 1))
+        feats, dim = ad, ad.dim
+        norm = (torch.tensor(ad.norm["mean"]).view(1, 3, 1, 1), torch.tensor(ad.norm["std"]).view(1, 3, 1, 1))
     else:
         from transformers import AutoModel
         bb = AutoModel.from_pretrained(ck.get("model_id") or "facebook/dinov3-vitb16-pretrain-lvd1689m").to(dev).eval()
@@ -83,6 +87,11 @@ def main():
         print(f"{name}: {res[name]:.4f} s/img (n={len(imgs)}, fp16, 3-view TTA)", flush=True)
         del feats, hd
         torch.cuda.empty_cache()
+    for name in res:
+        if name != "soft_vitb":
+            print(f"ratio {name} / soft_vitb = {res[name] / res['soft_vitb']:.2f}x", flush=True)
+    if "qwen" in res:
+        print(f"ratio qwen / cradio = {res['qwen'] / res['cradio']:.2f}x -> Kaggle ~{19.8 * res['qwen'] / res['cradio']:.1f} min from C-RADIO's measured 19.8 min (1188 s)", flush=True)
     r = res["cradio"] / res["soft_vitb"]
     print(f"ratio cradio / soft_vitb = {r:.2f}x | if the soft ViT-B solo took T min on Kaggle, C-RADIO ~ {r:.2f} x T "
           f"(e.g. T = 14 -> ~{14 * r:.0f} min, an upper bound)", flush=True)

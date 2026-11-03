@@ -383,5 +383,58 @@
    1.998,
    0.091
   ]
+ },
+ "V79_add_cradio_np": {
+  "members": [
+   "vitb",
+   "vits_r16",
+   "lora_r8",
+   "bce16",
+   "pseudo01",
+   "cradio_np"
+  ],
+  "reference": "V79 at its tuned rule",
+  "reference_pix": [
+   0.65,
+   0.6,
+   0.65,
+   0.58
+  ],
+  "min_area": [
+   630,
+   1470,
+   1050,
+   3150
+  ],
+  "reference_rate_pct": [
+   3.832,
+   0.618,
+   32.982,
+   6.393
+  ],
+  "rate_at_reference_pix_pct": [
+   3.905,
+   0.618,
+   32.256,
+   6.357
+  ],
+  "matched_pix": [
+   0.66,
+   0.59,
+   0.63,
+   0.55
+  ],
+  "matched_rate_pct": [
+   3.814,
+   0.618,
+   32.946,
+   6.411
+  ],
+  "pairs_deciding_differently_from_V79_pct": [
+   0.272,
+   0.109,
+   1.417,
+   0.018
+  ]
  }
 }

@@ -24,6 +24,17 @@ PyTorch MPS) to run experiments in parallel. Read this first, then `docs/experim
 - Biggest remaining loss is train->test shift and presence errors (false alarms ~10x more frequent on test than
   holdout). **Holdout cannot rank models for Kaggle** (r = -0.12); use it for mechanism checks and gates only.
   Always rate-match thresholds on the test set (label-free) before comparing models on Kaggle.
+- Round-1 pseudo labels help mostly through EXPOSURE TO TEST IMAGES, not quantity or the teacher's knowledge (E35, matched
+  firing rates: self-labelled +0.0026 private, teacher-labelled +0.0032). The teacher still avoids inflated confidence:
+  self-labelling over-fires class 3 and needs rate-matching. E34: a C-RADIO trained
+  without them was more diverse but lower as the 6th member (0.90886 vs 0.90911) and far lower solo (0.90332 vs
+  0.90766), though the holdout ranked it higher. Keep them in student recipes.
+- E35 ViT-S 2x2: teacher-labelled test images +0.0030 private / +0.0047 public on either base; +39% real train images no
+  measurable gain. Not a firing-rate effect, and about two-thirds of the gain is on test images the student never
+  trained on, so it is mainly a better model, not repetition of the teacher. Kaggle seed noise on a ViT-S solo is about
+  0.0015 (one replicate), so smaller single-run solo differences are ties.
+- Old checkpoints and side-experiment weights live in `E:\severstal_backup` (use only that folder on E:), listed in
+  `MOVED_TO_E_severstal_backup.txt` in `outputs/checkpoints/` and `external/`. Copy back what a rerun needs.
 
 ## Current plan: backbone upgrade gates
 Status 2026-10-28: both gates PASSED (E31: C-RADIO +0.038 on the Mac, reproduced 0.6906 on the PC; Qwen +0.011 on the PC).

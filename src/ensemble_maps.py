@@ -27,8 +27,10 @@ BUNDLES = {"vitb": "kaggle_bundle_vitb/model_vitb.pt",
            "pseudo01": "kaggle_bundle_pseudo/model_vitb_lora_warm_pseudo01.pt",
            "soft01": "kaggle_bundle_calib/model_vitb_lora_warm_soft_pseudo01.pt",
            "cradio": "kaggle_bundle_cradio/model_cradio_so_soft_pseudo01.pt",
-           "qwen": "kaggle_bundle_qwen/model_qwenvit_soft_pseudo01.pt"}
-ADAPTERS = {"cradio": ("cradio", "C-RADIOv4-SO400M"), "qwen": ("qwenvit", "WeVisOne-VL-2B")}   # member -> (kind, external/ folder)
+           "qwen": "kaggle_bundle_qwen/model_qwenvit_soft_pseudo01.pt",
+           "cradio_np": "kaggle_bundle_cradio_np/model_cradio_so_soft_nopseudo.pt"}   # E34: no round-1 pseudo labels
+ADAPTERS = {"cradio": ("cradio", "C-RADIOv4-SO400M"), "qwen": ("qwenvit", "WeVisOne-VL-2B"),
+            "cradio_np": ("cradio", "C-RADIOv4-SO400M")}   # member -> (kind, external/ folder)
 V79 = ["vitb", "vits_r16", "lora_r8", "bce16", "pseudo01"]
 SETS = {"V79": V79,
         "V79_add_cradio": V79 + ["cradio"],
@@ -37,7 +39,8 @@ SETS = {"V79": V79,
         "V79_add_qwen": V79 + ["qwen"],
         "V79_add_cradio_qwen": V79 + ["cradio", "qwen"],
         "V79_swap_lora_r8_add_cradio_qwen": ["vitb", "vits_r16", "bce16", "pseudo01", "cradio", "qwen"],
-        "V79_swap_pseudo01_add_cradio_qwen": ["vitb", "vits_r16", "lora_r8", "bce16", "cradio", "qwen"]}
+        "V79_swap_pseudo01_add_cradio_qwen": ["vitb", "vits_r16", "lora_r8", "bce16", "cradio", "qwen"],
+        "V79_add_cradio_np": V79 + ["cradio_np"]}
 ENS_PIX, ENS_MINA = [0.65, 0.60, 0.65, 0.58], [630, 1470, 1050, 3150]
 EDGES = np.round(np.arange(0.0, 1.0001, 0.01), 2)
 GRID = EDGES[:-1]
@@ -107,7 +110,9 @@ def run_maps(members, limit=0):
     for m in todo:
         part[m].flush(); del part[m]
         os.replace(os.path.join(out, f"{m}.npy.part"), os.path.join(out, f"{m}.npy"))
-    json.dump({"files": files, "members": {m: BUNDLES[m] for m in members}}, open(os.path.join(out, "index.json"), "w"), indent=1)
+    ix = os.path.join(out, "index.json")                 # merge: a pass over one new member must not drop the others
+    known = {m: b for m, b in json.load(open(ix))["members"].items() if os.path.exists(os.path.join(out, f"{m}.npy"))}         if os.path.exists(ix) else {}
+    json.dump({"files": files, "members": {**known, **{m: BUNDLES[m] for m in members}}}, open(ix, "w"), indent=1)
     print(f"maps done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
 

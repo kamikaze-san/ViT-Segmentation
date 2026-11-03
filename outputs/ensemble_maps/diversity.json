@@ -97,6 +97,20 @@
     4.849,
     0.145
    ]
+  },
+  "cradio_np": {
+   "matched_pix_alone": [
+    0.88,
+    0.83,
+    0.64,
+    0.61
+   ],
+   "differs_from_V79_pct": [
+    2.07,
+    0.418,
+    6.193,
+    0.236
+   ]
   }
  },
  "pairwise_pct_mean_over_classes": {
@@ -106,20 +120,27 @@
   "vitb~pseudo01": 2.974,
   "vitb~cradio": 3.042,
   "vitb~qwen": 2.983,
+  "vitb~cradio_np": 3.092,
   "vits_r16~lora_r8": 2.52,
   "vits_r16~bce16": 2.511,
   "vits_r16~pseudo01": 2.388,
   "vits_r16~cradio": 2.429,
   "vits_r16~qwen": 2.488,
+  "vits_r16~cradio_np": 2.779,
   "lora_r8~bce16": 3.178,
   "lora_r8~pseudo01": 2.465,
   "lora_r8~cradio": 2.633,
   "lora_r8~qwen": 2.72,
+  "lora_r8~cradio_np": 3.183,
   "bce16~pseudo01": 2.511,
   "bce16~cradio": 2.379,
   "bce16~qwen": 2.329,
+  "bce16~cradio_np": 2.738,
   "pseudo01~cradio": 1.83,
   "pseudo01~qwen": 1.807,
-  "cradio~qwen": 1.521
+  "pseudo01~cradio_np": 2.47,
+  "cradio~qwen": 1.521,
+  "cradio~cradio_np": 1.83,
+  "qwen~cradio_np": 2.134
  }
 }

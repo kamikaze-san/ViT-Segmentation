@@ -1310,6 +1310,90 @@
    },
    "runtime": "~42 min on 2 T4s",
    "note": "NEW BEST PRIVATE, above 1st place's private 0.90883 by 0.00028 (within single-submission noise; ~75 submissions judged on private carry selection luck). Both splits up vs V79; public +0.0025 is the largest public gain since the warm head. Contradicts the E21-based prediction that a 2nd pseudo-label student would hurt: C-RADIO helped despite sharing the teacher's labels."
+  },
+  "ensemble_V79_SWAP_pseudo01_for_cradio": {
+   "notebook": "cradio_sevestral Version 3",
+   "members": "vitb + vits_lora_r16 + lora_r8 + bce16 + cradio_so_soft_pseudo01 (V79 with vitb_lora_warm_pseudo01 -> C-RADIO)",
+   "cell": "src/kaggle_cell_ens5_swap_pseudo01.py",
+   "thresholds": "PIX [0.63, 0.55, 0.63, 0.53], min_area [630, 1470, 1050, 3150] (rate-matched to V79's test firing rates)",
+   "kaggle_private": 0.90853,
+   "kaggle_public": 0.91718,
+   "vs_V79": {
+    "private": -0.00021,
+    "public": 0.00151
+   },
+   "vs_6member": {
+    "private": -0.00058,
+    "public": -0.00095
+   },
+   "note": "Removing the pseudo-label ViT-B from the 6-member costs both splits, so it still contributes beside C-RADIO; its ~6 min are not free. Against V79 the swap moves the splits in opposite directions, as the soft-ViT-B swap into the same slot did (-0.00041 / +0.00056): swapping the student slot is undetectable, adding a member is what helped."
+  },
+  "ensemble_6member_V79_add_cradio_nopseudo": {
+   "notebook": "cradio_sevestral Version 4",
+   "members": "V79's 5 + C-RADIO trained without pseudo labels (E34)",
+   "cell": "src/kaggle_cell_ens6_add_cradio_np.py",
+   "thresholds": "PIX [0.66, 0.59, 0.63, 0.55], min_area [630, 1470, 1050, 3150] (rate-matched to V79)",
+   "kaggle_private": 0.90886,
+   "kaggle_public": 0.91717,
+   "vs_6member_pseudo_cradio": {"private": -0.00025, "public": -0.00096},
+   "note": "More diverse member, lower on both splits: the pseudo-label C-RADIO stays."
+  },
+  "single_cradio_so_lora_warm_soft_NOPSEUDO": {
+   "notebook": "cradio_sevestral Version 5",
+   "model": "C-RADIOv4-SO400M LoRA, E31 run 2's recipe without the round-1 pseudo labels (E34, epoch 10)",
+   "cell": "src/kaggle_cell_cradio_np_solo.py",
+   "thresholds": "PIX [0.55, 0.63, 0.34, 0.13], min_area [1050, 2450, 1750, 5250] (rate-matched to the same solo target)",
+   "kaggle_private": 0.90332,
+   "kaggle_public": 0.91734,
+   "vs_pseudo_cradio_solo": {"private": -0.00434, "public": -0.00213},
+   "note": "Pseudo labels were worth +0.0043 private to C-RADIO solo, but only +0.00025 inside the 6-member. Holdout ranked it ABOVE the pseudo version (0.7341 vs 0.7168): another rank inversion."
+  },
+  "single_vits_lora_r16_sub8666": {
+   "notebook": "cradio_sevestral Version 6",
+   "model": "E35 A: vits_lora_r16 recipe on 8,666 of train12k (stratified), no pseudo, seed 0",
+   "cell": "src/kaggle_cell_attr_sub8666_solo.py",
+   "thresholds": "pixel [.60,.60,.60,.45] min_area [1050,2450,1750,5250]",
+   "kaggle_private": 0.90192,
+   "kaggle_public": 0.91057
+  },
+  "single_vits_lora_r16_sub8666_pseudo01": {
+   "notebook": "cradio_sevestral Version 7",
+   "model": "E35 B: 8,666 real + 3,402 round-1 teacher-labelled test images = 12,068, seed 0",
+   "cell": "src/kaggle_cell_attr_sub8666_pseudo01_solo.py",
+   "thresholds": "pixel [.60,.60,.60,.45] min_area [1050,2450,1750,5250]",
+   "kaggle_private": 0.90477,
+   "kaggle_public": 0.91517,
+   "note": "The best ViT-S LoRA solo so far, on fewer images than D (0.90380); -0.00097 for D is below the seed noise."
+  },
+  "single_vits_lora_r16_seed1": {
+   "notebook": "cradio_sevestral Version 8",
+   "model": "E35 C': vits_lora_r16 rerun with seed 1, otherwise identical",
+   "cell": "src/kaggle_cell_attr_seed1_solo.py",
+   "thresholds": "pixel [.60,.60,.60,.45] min_area [1050,2450,1750,5250]",
+   "kaggle_private": 0.89911,
+   "kaggle_public": 0.91094,
+   "vs_seed0": {"private": -0.00152, "public": 0.00181},
+   "note": "The first Kaggle seed replicate in the project."
+  },
+  "hybrid_vits_lora_r16_B_on_seen_A_on_unseen": {
+   "notebook": "cradio_sevestral Version 9",
+   "model": "E35 hybrid: each image scored by one model, B on the 3,402 pseudo images, A on the other 2,104",
+   "cell": "src/kaggle_cell_attr_hybrid.py",
+   "thresholds": "pixel [.60,.60,.60,.45] min_area [1050,2450,1750,5250]",
+   "kaggle_private": 0.90285,
+   "kaggle_public": 0.91229,
+   "note": "Not a model: a measurement. H - A +0.00093 / +0.00172 on seen images; B - H +0.00192 / +0.00288 on unseen."
+  },
+  "single_vits_lora_r16_SELF01_ratematched_to_C": {
+   "notebook": "cradio_sevestral Version 11",
+   "model": "E22's self-labelled ViT-S, thresholds rate-matched to C (E35)",
+   "cell": "src/kaggle_cell_attr_self_matched.py",
+   "thresholds": "pixel [.59,.67,.79,.49] min_area [1050,2450,1750,5250]",
+   "kaggle_private": 0.90318,
+   "kaggle_public": 0.91187,
+   "vs_same_model_fixed_rule": {"private": 0.00195, "public": -0.0002},
+   "vs_C": {"private": 0.00255, "public": 0.00274},
+   "vs_D": {"private": -0.00062, "public": -0.0021}
   }
  },
  "augmentation_verdict_REVERSED": {
@@ -2438,7 +2522,7 @@
    },
    "verdict": "NO DETECTABLE DIFFERENCE on private, the metric that counts. The public gain is not evidence: the two splits have disagreed repeatedly in this project (min_area x1.75 private +0.0027 / public -0.0012; V83 private -0.00063 / public +0.00257; warm20 private +0.00013 / public -0.00243), and both deltas here are near the size of the warm10-vs-warm20 tie (0.00013). One run per arm, and target seed variance has never been measured.",
    "holdout_was_misleading_again": "holdout favoured simplex by +0.0057; private did not (E12 again)",
-   "side_result": "The control arm (10-epoch head) scored 0.89912 against the original vits_lora_r16 (30-epoch head) at 0.90063: -0.00151 private. Suggestive that the longer ViT-S head is worth keeping, but NOT clean - the 30-epoch head also came from the early phase with a different split and settings, unlike the ViT-B head comparison in E18 (10 vs 20, a tie).",
+   "side_result": "The control arm (10-epoch head) scored 0.89912 against the original vits_lora_r16 (30-epoch head) at 0.90063: -0.00151 private. Suggestive that the longer ViT-S head is worth keeping, but NOT clean - the 30-epoch head also came from the early phase with a different split and settings, unlike the ViT-B head comparison in E18 (10 vs 20, a tie). E35 (2026-11-02): seed noise; the 30-epoch head on seed 1 scored 0.89911 / 0.91094.",
    "cost": "9.7 h training + 26 min rate match + 2 submissions",
    "decision": "Do not adopt the simplex head. Both arms also sit below the current members, so neither is an ensemble candidate."
   }
@@ -5571,11 +5655,12 @@
    "V79_swap_lora_r8_for_cradio": "src/kaggle_cell_ens5_swap_lora_r8.py (~35 min)"
   },
   "kaggle_time_basis": "local 6-member pass 0.543 s/img x the C-RADIO solo's Kaggle/local factor 0.77",
-  "status": "V79 + C-RADIO submitted: 0.90911 private / 0.91813 public, new best. Swap cells and V79+Qwen not submitted.",
+  "status": "V79 + C-RADIO submitted: 0.90911 private / 0.91813 public, new best. Swap pseudo01 -> C-RADIO submitted: 0.90853 / 0.91718, below the 6-member on both splits. Swap lora_r8 -> C-RADIO and V79+Qwen not submitted.",
   "qwen": {
    "bundle": "outputs/kaggle_bundle_qwen/ (model_qwenvit_soft_pseudo01.pt 829 MB + config_wevisone-vl-2b.json)",
    "precision_check": "holdout bf16 0.6971 = fp16 0.6971 (training 0.6974), no overflow",
    "test_pass": "24.2 min alone on the RTX 4060 (~0.26 s/img, close to C-RADIO's cost, not ViT-B's) -> ~19 min on 2 T4s",
+   "timing_check": "src/kaggle_time_estimate.py, pure inference on 100 test images (fp16, 3-view TTA, model loading excluded): soft ViT-B 0.0797, C-RADIO 0.2801, Qwen 0.2531 s/img; Qwen/C-RADIO = 0.90 -> ~17.9 min on 2 T4s from C-RADIO's measured 1188 s in-cell. Qwen is smaller (300M vs 431M) but processes the same 1,600 tokens per strip through 24 blocks, and its patch embed duplicates each patch into 2 frames plus 2D RoPE and window reordering.",
    "cell_check": "kaggle_cell_ens6_add_qwen.py (V79 + Qwen) on 48 local test images: 192/192 decisions match the rate-match pass",
    "kaggle_time": {
     "V79_add_qwen": "~41 min",
@@ -5659,7 +5744,14 @@
     "private": 0.90911,
     "public": 0.91813,
     "vs_V79": "+0.00037 / +0.00246"
-   }
+   },
+   "V79_swap_pseudo01_for_cradio": {
+    "private": 0.90853,
+    "public": 0.91718,
+    "vs_V79": "-0.00021 / +0.00151",
+    "vs_V79_add_cradio": "-0.00058 / -0.00095"
+   },
+   "reading": "The 6-member is top on both splits. The two swaps into V79's student slot (soft ViT-B, C-RADIO) each moved private down and public up by a few 1e-4: no detectable change. Only adding a member moved both splits up. Consistent with E21's mechanism read the other way: what hurt there was LOSING teacher-trained members; the four non-pseudo members stay in every set here, and a second student on top helps slightly."
   }
  },
  "E33_dinov3_vith_stage1_gate_mac_2026-10-30": {
@@ -5731,5 +5823,248 @@
    "fullft_lr0.0001_g0.85_h1024_vith_soft_fh10.pt (3.5 GB, best ep8, includes stock backbone)",
    "fullft_lr0.0001_g0.85_h1024_vith_soft_fh10_ep10.pt (3.4 GB, epoch-10 snapshot)"
   ]
+ },
+ "E34_cradio_stage2_no_pseudo_2026-10-31": {
+  "question": "Is a C-RADIO trained WITHOUT the round-1 pseudo labels a better 6th member than the pseudo-label one? E32: the three students of the round-1 teacher (pseudo01, C-RADIO, Qwen) are the most alike trio on the test set, and swapping V79's student slot is undetectable on Kaggle.",
+  "recipe": "src/cradio_stage2_nopseudo.sh --grad-checkpoint: identical to E31 run 2 (cradio_stage2_posfix.sh) minus --pseudo-ids, so train12k only (12,068 strips); same stage-1 head (train12k only, 0.6906), position fix, LoRA r16 a32, soft targets, blackout, seed 0, 10 epochs",
+  "runtime": "10-31 01:38 -> 19:06 (17.5 h, ~6,260 s/epoch vs run 2's ~8,000 s), peak 5.50 GiB",
+  "per_epoch_mean": [
+   0.5611,
+   0.5993,
+   0.6407,
+   0.6452,
+   0.645,
+   0.6921,
+   0.7141,
+   0.718,
+   0.7283,
+   0.7341
+  ],
+  "epoch10": {
+   "c1_c4": [
+    0.7052,
+    0.6724,
+    0.7922,
+    0.7666
+   ],
+   "mean": 0.7341
+  },
+  "vs_run2_pseudo_epoch10": {
+   "c1_c4": [
+    0.711,
+    0.5856,
+    0.7908,
+    0.7796
+   ],
+   "mean": 0.7168,
+   "reading": "+0.017 mean, almost all c2 (+0.087, the rarest and noisiest class); c1 -0.006, c3 +0.001, c4 -0.013. A holdout tie; holdout cannot rank for Kaggle anyway."
+  },
+  "bundle": "outputs/kaggle_bundle_cradio_np/model_cradio_so_soft_nopseudo.pt (877 MB fp16, from the _ep10 snapshot); Kaggle needs only this .pt - the C-RADIO code and config come from the existing C-RADIO dataset (the cell takes the first match)",
+  "maps": "ensemble_maps.py maps --members cradio_np: 26.6 min, 0.290 s/img on the RTX 4060; no NaN, mean class probabilities within ~5% of the pseudo C-RADIO's",
+  "diversity": {
+   "method": "as E32: each member alone rate-matched to V79's test firing rates; % of (image, class) pairs deciding differently",
+   "member_vs_V79_pct": {
+    "cradio_np": [
+     2.07,
+     0.418,
+     6.193,
+     0.236
+    ],
+    "cradio": [
+     1.453,
+     0.4,
+     5.049,
+     0.182
+    ],
+    "vitb": [
+     2.016,
+     0.799,
+     6.012,
+     0.254
+    ],
+    "lora_r8": [
+     2.07,
+     0.381,
+     6.193,
+     0.254
+    ]
+   },
+   "pairwise_pct": {
+    "pseudo01~cradio_np": 2.47,
+    "pseudo01~cradio": 1.83,
+    "qwen~cradio_np": 2.134,
+    "cradio~qwen": 1.521,
+    "cradio~cradio_np": 1.83,
+    "vitb~cradio_np": 3.092,
+    "vitb~cradio": 3.042,
+    "vits_r16~cradio_np": 2.779,
+    "vits_r16~cradio": 2.429,
+    "lora_r8~cradio_np": 3.183,
+    "lora_r8~cradio": 2.633,
+    "bce16~cradio_np": 2.738,
+    "bce16~cradio": 2.379
+   },
+   "reading": "PASSES the pre-stated check (pseudo01~cradio_np 2.47% > pseudo01~cradio 1.83%). Without the shared pseudo labels C-RADIO is as independent of V79 as its most independent original members (vitb, lora_r8) and more different from every member than the pseudo C-RADIO is (vitb about equal). The same backbone with and without pseudo labels differs on 1.83% - as much as the pseudo C-RADIO differs from the pseudo ViT-B. Confirms E21/E32: the students' similarity came from the shared teacher labels, not the backbones. More independent is necessary, not sufficient: the member must also be accurate, and its Kaggle solo is unmeasured."
+  },
+  "rate_match": {
+   "set": "V79_add_cradio_np = V79 + cradio_np (the 6-member with the C-RADIO slot swapped)",
+   "matched_pix": [
+    0.66,
+    0.59,
+    0.63,
+    0.55
+   ],
+   "min_area": [
+    630,
+    1470,
+    1050,
+    3150
+   ],
+   "matched_rate_pct": [
+    3.814,
+    0.618,
+    32.946,
+    6.411
+   ],
+   "reference_rate_pct": [
+    3.832,
+    0.618,
+    32.982,
+    6.393
+   ],
+   "pairs_deciding_differently_from_V79_pct": [
+    0.272,
+    0.109,
+    1.417,
+    0.018
+   ],
+   "pseudo_cradio_6member_for_comparison": [
+    0.4,
+    0.109,
+    1.344,
+    0.073
+   ],
+   "check": "V79 rebuilt from the maps reproduces E26's rates (max diff 0.000 pp)"
+  },
+  "cell": "src/kaggle_cell_ens6_add_cradio_np.py: kaggle_cell_ens6_add_cradio.py with only the C-RADIO checkpoint name and PIX changed (~42 min on 2 T4s). Local check (48 test images, both workers on the one RTX 4060): 192/192 presence decisions match the rate-match pass, 26 non-empty.",
+  "compare_on_kaggle": "V79 + pseudo C-RADIO 0.90911 / 0.91813",
+  "kaggle_result": {"notebook": "cradio_sevestral Version 4", "private": 0.90886, "public": 0.91717,
+                    "vs_6member_pseudo_cradio": "-0.00025 / -0.00096", "vs_V79": "+0.00012 / +0.0015"},
+  "reading": "More independent (diversity check passed) but lower on both splits than the pseudo C-RADIO in the same slot, by amounts near noise. Diversity is not sufficient: what the pseudo labels buy - 3,402 test-distribution images labelled by the 5-member teacher - outweighed the diversity they cost. The holdout went the other way (0.7341 vs 0.7168, in-distribution), which argues against plain data quantity and for test-distribution exposure / teacher distillation (E30: train and test are distinguishable). Confounded: quantity (+28% strips), test-domain images and teacher knowledge all change together.",
+  "conclusion": "CORRECTED 2026-11-01 (a first reading, 'mainly test-distribution exposure', ignored E22, which had already measured this). Existing Kaggle solo pairs, same recipe with and without extra test images: ViT-S LoRA r16 + 4,032 SELF-labelled test images (test exposure and MORE images, no better teacher) +0.0006 private / +0.0029 public; the same model + 3,402 TEACHER-labelled images +0.0032 / +0.0048; ViT-B LoRA warm +0.0018 / +0.0022; ViT-S BCE +0.0052 / +0.0034. So quantity is not the driver (more self-labelled images gained less), and most of the gain is the teacher's labels - the ensemble's answers distilled onto the very images that are scored (data quality, transductive). Test exposure alone is small on private, moderate on public. This also explains the holdout going the other way here: the teacher's labels cover test images, not holdout ones. E35 (2026-11-02) reverses this conclusion: at matched firing rates a self-labelled model recovers most of the gain (+0.0026 / +0.0027 against the teacher-labelled +0.0032 / +0.0048), because the fixed-rule E22 comparison hid it behind over-firing, and about two-thirds of the teacher-labelled gain is on test images the student never trained on. So mostly test exposure, not the teacher's labels.",
+  "refinement": "E22's self-labels carry no information beyond the student, so E22 separates label quality, not test exposure from 'more data' in the useful sense (more CORRECTLY labelled images). The nearest existing point for that: 8.8k -> 12k real train images (+3.3k, +37%) gave +0.0006 private (early ViT-S full FT, unthresholded, single run), against +0.0018 to +0.0052 for +3.4k teacher-labelled TEST images (+28%). Suggestive, not clean (different era and recipe): well-labelled test-distribution images are worth several times as many well-labelled train-distribution ones, and test images help only when labelled better than the student could itself.",
+  "teacher_gap": "Teacher (labelling ensemble) 0.90756 private. Gain vs the student's gap below it: ViT-B warm 0.90424, gap 0.0033, +0.0018 (55%); ViT-S r16 0.90063, gap 0.0069, +0.0032 (46%); ViT-S BCE 0.90082, gap 0.0067, +0.0052 (77%); C-RADIO 0.90332, gap 0.0042, +0.0043 (~100%, ends at the teacher's level). Every student gains part of its gap and none clearly passes the teacher, so the gain is bounded by the gap; the share captured varies (46-100%) and is not explained by student strength alone. n = 4.",
+  "solo_result": {"no_pseudo_private": 0.90332, "no_pseudo_public": 0.91734, "pseudo_private": 0.90766, "pseudo_public": 0.91947,
+                  "gain_from_pseudo": "+0.00434 private / +0.00213 public",
+                  "in_the_6member": "+0.00025 private / +0.00096 public",
+                  "reading": "Without the teacher's labels C-RADIO is a weaker solo than the soft-target ViT-B with them (0.90695) and only level with the hard-target ViT-B LoRA warm without them (0.90424). The pseudo labels' solo value (+0.0043) almost vanishes in the ensemble (+0.00025): the other members ARE the teacher, so its knowledge is already in the vote, and the no-pseudo member's extra diversity buys back most of its solo deficit. The holdout ranked the two the other way (0.7341 vs 0.7168)."},
+  "solo_cell": "src/kaggle_cell_cradio_np_solo.py: PIX [0.55, 0.63, 0.34, 0.13], min_area [1050, 2450, 1750, 5250], rate-matched from the saved maps to the target the soft ViT-B and pseudo C-RADIO solos used (solo_pseudo01 at [.60,.60,.60,.45]); the same procedure on the pseudo C-RADIO's maps reproduces its direct-pass PIX [0.45, 0.38, 0.48, 0.18] exactly (outputs/ensemble_maps/solo_rate_match_cradio_np.json). Compare against 0.90766 / 0.91947.",
+  "still_unmeasured": "A matched-quantity run (8,666 real + 3,402 pseudo). Teacher labels on training images only.",
+  "status": "done: pseudo C-RADIO stays the 6th member; best remains 0.90911"
+ },
+ "E35_pseudo_label_attribution_2x2_2026-11-01": {
+  "question": "What the pseudo-label gain is built on: more images, test-distribution exposure, or label quality, and how much each. Not score optimisation (parked 2026-11-01); a measurement.",
+  "design": "ViT-S LoRA r16 all-6, the exact recipe of vits_lora_r16 (C) and its round-1 pseudo student (D): same stage-1 head (_backup/spatial_conv_up4_h1024_wp0.3_dice1.0_ep30.pt, holdout 0.7135), bb-lr 1e-4, gamma 0.85, bs 4, 10 epochs, blackout, hard 'any' targets, epoch-10 snapshot. Rows: real train images 8,666 / 12,068. Columns: without / with the 3,402 round-1 teacher-labelled test images (pseudo_ids.csv, teacher = the 0.90756 5-member).",
+  "cells": {
+   "A": "8,666 real, no pseudo, seed 0 - NEW",
+   "B": "8,666 real + 3,402 teacher-labelled test = 12,068, seed 0 - NEW",
+   "C": "12,068 real, seed 0 - exists, vits_lora_r16 0.90063 / 0.90913",
+   "C_prime": "12,068 real, seed 1 - NEW: the Kaggle seed noise floor, never measured",
+   "D": "12,068 real + 3,402 teacher-labelled test = 15,470, seed 0 - exists, vits_lora_r16_pseudo01 0.90380 / 0.91397",
+   "self": "12,068 real + 4,032 SELF-labelled test (E22) - exists, 0.90123 / 0.91207"
+  },
+  "subset": "src/make_subset_split.py -> data/processed/train8666_ids.csv: 8,666 = 12,068 - 3,402, stratified by defect-class signature (seed 0, largest remainders), so B has exactly C's count and train12k's class mix (e.g. clean 46.96 vs 46.97%, class-3 signature 37.87 vs 37.87%); class weights [0.171, 1.372, 2.168, 0.495, 0.794] vs [0.170, 1.367, 2.176, 0.494, 0.792]",
+  "launcher": "src/attribution_2x2.sh (A, B, C' one after another; refuses to run if the GPU is busy or a tagged checkpoint exists). Every run's epoch 0 (head as loaded) scores 0.6524 on holdout, as D's original log: same starting point.",
+  "runtime": "11-01 23:45 -> 11-02 07:38 on the RTX 4060: A 2.2 h (~780 s/epoch), B 2.8 h (~1,005 s), C' 2.9 h (~1,020 s); peak 1.77 GiB",
+  "holdout_per_epoch_mean": {
+   "A": [0.5707, 0.6374, 0.5716, 0.6258, 0.6616, 0.6802, 0.6815, 0.686, 0.6777, 0.689],
+   "B": [0.5992, 0.6203, 0.6509, 0.6422, 0.6465, 0.6501, 0.6632, 0.6472, 0.6699, 0.6789],
+   "C_prime": [0.6399, 0.6049, 0.6303, 0.6623, 0.6527, 0.6865, 0.6957, 0.682, 0.6721, 0.6799]
+  },
+  "holdout_epoch10": {
+   "A": {"c1_c4": [0.6506, 0.5794, 0.7689, 0.7569], "mean": 0.689},
+   "B": {"c1_c4": [0.6462, 0.5576, 0.7666, 0.7451], "mean": 0.6789},
+   "C": 0.6911, "C_prime": {"c1_c4": [0.6556, 0.5679, 0.7632, 0.7331], "mean": 0.6799}, "D": 0.6895,
+   "reading": "The seed replicate alone moves holdout by 0.0112 (C 0.6911 vs C' 0.6799), more than the whole spread of A, B, C, D (0.6789-0.6911). The holdout cannot see any of these effects; as everywhere since E12, only Kaggle judges."
+  },
+  "bundle": "outputs/kaggle_bundle_attr/: model_vits_lora_r16_{sub8666,sub8666_pseudo01,seed1}.pt (125 MB each, from the _ep10 snapshots, as C, D and self) + config_vits16.json",
+  "cells_kaggle": "src/kaggle_cell_attr_{sub8666,sub8666_pseudo01,seed1}_solo.py: the v2 cell with one member at the ViT-S solo config PIX [0.60, 0.60, 0.60, 0.45], min_area [1050, 2450, 1750, 5250], 3-view TTA, bilinear, fp16 - the fixed rule C, D and self were scored at (not rate-matched, so the comparison with them stays like for like). Local check on 48 test images: all three load and run; non-empty masks of 192 rows A 28, B 26, C' 26, and C (same v2 cell) 30.",
+  "readings_stated_before_kaggle": {
+   "noise": "n = |C' - C|. A difference between two single runs smaller than about n is not readable (one replicate only, so n is itself rough).",
+   "quantity_of_real_labels": "Q = C - A: +3,402 correctly labelled train-distribution images",
+   "teacher_test_images": "T = B - A: +3,402 teacher-labelled test images, same count added. T > Q beyond n: test images labelled by the teacher are worth more than as many real train images. T ~ Q: count is what matters.",
+   "replacement": "B - C: at equal count (12,068), 3,402 train images replaced by teacher-labelled test images",
+   "additivity": "D - B (real images added on top of the pseudo labels) vs Q; equally D - C (+0.00317, the pseudo gain on the larger base) vs T. Smaller with the other present = the two overlap (pseudo labels partly substitute for real data).",
+   "label_quality": "D - self = +0.00257 (exists): the same student exposed to test images, teacher labels vs its own"
+  },
+  "kaggle_result": {
+   "A_8666_real": {"notebook": "cradio_sevestral Version 6", "private": 0.90192, "public": 0.91057},
+   "B_8666_real_plus_3402_teacher_test": {"notebook": "cradio_sevestral Version 7", "private": 0.90477, "public": 0.91517},
+   "C_prime_12068_real_seed1": {"notebook": "cradio_sevestral Version 8", "private": 0.89911, "public": 0.91094},
+   "existing": {"C_12068_real": [0.90063, 0.90913], "D_12068_real_plus_3402_teacher_test": [0.9038, 0.91397], "self_12068_real_plus_4032_self_test": [0.90123, 0.91207], "format": "[private, public]"}
+  },
+  "noise": {
+   "C_prime_minus_C": {"private": -0.00152, "public": 0.00181},
+   "single_run_sigma_estimate": {"private": 0.00107, "public": 0.00128},
+   "caveat": "One replicate, one degree of freedom: the true sigma could be well above or below this. The seed moved private and public in opposite directions. Measured on a ViT-S solo only; ViT-B, C-RADIO and ensembles are unmeasured."
+  },
+  "effects_private_public": {
+   "teacher_labelled_test_images": {"B_minus_A": [0.00285, 0.0046], "D_minus_C": [0.00317, 0.00484], "mean": [0.00301, 0.00472], "in_sigma": [2.8, 3.7], "reading": "Real, and the same size on both bases."},
+   "real_train_images": {"C_minus_A": [-0.00129, -0.00144], "D_minus_B": [-0.00097, -0.0012], "mean": [-0.00113, -0.00132], "in_sigma": [-1.1, -1.0], "reading": "+39% more correctly labelled train images (8,666 -> 12,068): no measurable gain; the sign is down but within noise. Against the mean of C and C', A is still higher (+0.00205, +0.00054)."},
+   "overlap": {"D_minus_C_minus_B_minus_A": [0.00032, 0.00024], "reading": "None visible: the pseudo gain does not depend on how much real data sits under it."},
+   "replacement_B_minus_C": [0.00414, 0.00604],
+   "split_of_D_minus_C_using_E22": {"self_minus_C_test_exposure_with_uninformative_labels": [0.0006, 0.00294], "D_minus_self_teacher_labels_over_self_labels": [0.00257, 0.0019], "share_of_exposure": ["19%", "61%"], "caveat": "SUPERSEDED by self_rate_matched: this split is at the fixed rule, where the self-labelled model over-fires (12.17% vs 11.60%). Do not use these shares."}
+  },
+  "teacher_gap": "B closes 51% of A's gap to the teacher (0.90756 - 0.90192 = 0.00564), inside the earlier 46-100% range; D closes 46%.",
+  "holdout_again": "B is last on holdout (0.6789) and first on Kaggle (0.90477) of these five.",
+  "rereads": {
+   "E23_control_10_epoch_head": "Its -0.00151 against C was read as 'suggestive the longer head is worth keeping'. C' uses the 30-epoch head and scored 0.89911 / 0.91094; the 10-epoch control scored 0.89912 / 0.91043. That difference is seed noise.",
+   "below_or_near_this_noise": "E12 LoRA over full fine-tune +0.00103; E31 C-RADIO over soft ViT-B +0.00071; ViT-B pseudo gain +0.0018 / +0.0022. All single-run pairs; if noise on those backbones is similar, none is established by its own pair."
+  },
+  "not_separated": {
+   "mask_size": "See self_rate_matched.caveat_mask_size: whether part of the gain of S' and D over C is simply thinner c3 masks.",
+   "teacher_labels_on_train_images": "Not a clean control: the teacher's members trained on those images, so their answers there nearly copy the real labels. A clean version needs a teacher trained without them: a new 5-member ensemble."
+  },
+  "firing_rates": {
+   "why": "All these solos use one fixed rule, not rate-matched, so a firing-rate shift could pass for a better model.",
+   "method": "src/attribution_rates.py: the real Kaggle cell on all 5,506 test images locally (~250 s each, one RTX 4060); outputs/ensemble_maps/attr_rates.json",
+   "predicted_positive_pct": {"A": 11.138, "B": 11.297, "C": 11.601, "C_prime": 11.315, "D": 11.537, "self": 12.173},
+   "pct_images_firing_c1_c4": {"A": [3.542, 0.654, 33.999, 6.357], "B": [3.796, 0.527, 34.417, 6.448], "C": [4.541, 0.49, 34.944, 6.429], "C_prime": [4.159, 0.363, 34.272, 6.466], "D": [4.032, 0.563, 35.18, 6.375], "self": [4.522, 0.545, 37.141, 6.484]},
+   "teacher_labels": "B - A +0.159 points, D - C -0.064: mean +0.05, against 0.286 from a reseed alone. The teacher-label gain is not a firing-rate shift.",
+   "real_images": "C - A +0.463 points, D - B +0.240: mean +0.35, about 77 more fired pairs at the fixed rule. One false alarm costs 1/22,024 = 0.000045, so this could account for most of the -0.0011 (rough estimate, not measured): read the real-image effect as zero, not as harm.",
+   "where_decisions_differ": "Images the pseudo students saw (13,608 pairs): A~B 32, C~D 17, reseed C~C' 25. Unseen (8,416 pairs): A~B 321, C~D 343, reseed 310. A teacher-labelled student's decisions differ from its partner's about as much as a reseed's. B's gain on seen images can come only from mask shape and those ~32 decisions (at most 0.0015). Seed noise sits mostly on unseen images.",
+   "c3_mask_area": "Teacher-labelled students draw smaller c3 masks in both pairs: B/A -4.3%, D/C -4.7%, on seen (-4.1%, -4.1%) and unseen (-4.3%, -6.1%) alike; reseed C'/C +1.5%, self/C +2.3%. An observation; nothing shows it is what scores."
+  },
+  "hybrid": {
+   "what": "One submission, each image scored by ONE model: B on the 3,402 images it trained on (pseudo_ids.csv, the teacher's unanimous images), A on the other 2,104. The metric is a mean over pairs, so H - A is B's gain on images it saw, B - H its gain on images it did not, and they sum to B - A (+0.00285 / +0.00460).",
+   "cell": "src/kaggle_cell_attr_hybrid.py",
+   "check": "Full local run: 22,024 of 22,024 rows identical to the merged A and B solos, batch composition does not matter. 11.23% predicted positive.",
+   "readings_stated_before_kaggle": "Mostly H - A: the gain is on the images the student saw, largely repeating the teacher, and would not carry to new images. Mostly B - H: the student got better on images it never saw, a real gain. The unseen images are not a random sample: they are those the teacher's members disagreed on, so the hard ones. Seed noise is concentrated there, so B - H is the noisier part.",
+   "kaggle_result": {"notebook": "cradio_sevestral Version 9", "private": 0.90285, "public": 0.91229},
+   "split": {
+    "H_minus_A_gain_on_seen_3402": {"private": 0.00093, "public": 0.00172, "share_of_B_minus_A": ["33%", "37%"]},
+    "B_minus_H_gain_on_unseen_2104": {"private": 0.00192, "public": 0.00288, "share_of_B_minus_A": ["67%", "63%"]},
+    "per_image": "Dividing by each set's share of the images (62% / 38%, assuming the private and public splits hold them in about that proportion): unseen images gain 3.3x (private) and 2.7x (public) as much per image as seen ones."
+   },
+   "reading": "About two-thirds of the gain is on test images the student never trained on, the harder ones outside the teacher's unanimous set. So it is mainly a better model on the test distribution, not the student repeating the teacher's answers. One pair: B - H is 1.3x / 1.6x the reseed noise, and seed noise concentrates on unseen images. Private and public agree on the split."
+  },
+  "self_rate_matched": {
+   "why": "The self-labelled control fires 12.17% against C's 11.60%, so self - C and D - self are not at matched rates.",
+   "method": "attribution_rates.py match: the real cell on all 5,506 test images, recording each image and class's area at every threshold; per class the PIX whose firing rate (min area fixed) is nearest C's. Label-free. outputs/ensemble_maps/attr_self_match.json",
+   "cell": "src/kaggle_cell_attr_self_matched.py: PIX [0.59, 0.67, 0.79, 0.49], min_area [1050, 2450, 1750, 5250]",
+   "check": "The real cell on all test images fires [4.559, 0.49, 34.962, 6.429]% = 11.61% overall; C [4.541, 0.49, 34.944, 6.429]% = 11.60%.",
+   "note": "Class 3 needed PIX 0.60 -> 0.79, so self-training made that class much more confident. Its masks shrink with it: c3 mean area 18,083 -> 16,731, against C's 17,681. So this matches firing rate and also changes mask size.",
+   "readings_stated_before_kaggle": "S' = this submission. S' - C: test exposure with no new information, at C's firing rate; below about 0.0015 means exposure alone is small, near +0.003 means exposure is the driver and the teacher adds little. D - S': what the teacher's labels add at about the same rate. S' - self (0.90123 / 0.91207): what the over-firing was costing.",
+   "kaggle_result": {"notebook": "cradio_sevestral Version 11", "private": 0.90318, "public": 0.91187},
+   "differences": {
+    "S_prime_minus_C": {"private": 0.00255, "public": 0.00274, "in_noise_n": [1.7, 1.5], "share_of_D_minus_C": ["80%", "57%"]},
+    "D_minus_S_prime": {"private": 0.00062, "public": 0.0021, "in_noise_n": [0.4, 1.2]},
+    "S_prime_minus_self": {"private": 0.00195, "public": -0.0002, "note": "Same weights, so no seed noise: only the thresholds changed. Private up, public about flat."}
+   },
+   "reading": "REVERSES the fixed-rule reading (E22, E34). At matched firing rates the self-labelled model recovers most of the gain: exposure to test images with no new information is +0.0026 / +0.0027, and the teacher's labels add +0.0006 (a tie) private / +0.0021 (about 1 noise) public. At the fixed rule its over-firing on class 3 hid this. Practical value of the teacher that remains: it does not inflate confidence, so its students need no rate-matching (D 0.90380 at the fixed rule, self 0.90123).",
+   "caveat_mask_size": "S' matches C on firing rate but not mask size: its c3 masks average 16,731 px against C's 17,681 (-5.4%), because PIX 0.79 thins them. D's are 16,845. So D - S' is matched on both, while S' - C may include a gain from thinner c3 masks that C could also get from a threshold change. Unmeasured: C with c3 masks thinned to the same size at the same firing rate. Same weights, so that comparison would carry no seed noise."
+  },
+  "conclusion": "On a ViT-S LoRA (1.33M trainable parameters): +39% more real train labels bought nothing measurable. Test images in training are what helps: self-labelled at matched firing rates +0.0026 / +0.0027, teacher-labelled +0.0032 / +0.0048 on the same base (+0.0030 / +0.0047 across both bases), and about two-thirds of the teacher-labelled gain is on test images the student never trained on. So mostly exposure to the test distribution, with the teacher adding little on private and about 1 noise on public. Not firing rate; thinner c3 masks are an unmeasured possible part. One seed replicate, the smallest backbone: not a claim about data hunger in general.",
+  "status": "done: 2x2, firing rates, hybrid and rate-matched self-labelled scored. Unmeasured: mask size"
  }
 }
